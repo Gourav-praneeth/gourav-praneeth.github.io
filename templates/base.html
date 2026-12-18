@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ site.title }}</title>
   <meta name="description" content="{{ site.description }}" />
-  <meta name="theme-color" content="#e7ece9" />
+  <meta name="theme-color" content="#10100f" />
   <meta name="color-scheme" content="light" />
   <link rel="canonical" href="{{ site.url }}/" />
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml" />
@@ -34,7 +34,7 @@
       "image": {{ (site.url ~ '/static/' ~ site.social_image)|tojson }},
       "jobTitle": {{ profile.role|tojson }},
       "email": {{ ('mailto:' ~ profile.email)|tojson }},
-      "address": {"@type": "PostalAddress", "addressLocality": "Seattle", "addressRegion": "WA"},
+      "address": {"@type": "PostalAddress", "addressLocality": {{ profile.location.split(",")[0]|tojson }}, "addressRegion": "WA"},
       "sameAs": [{% for s in socials if s.url.startswith('http') %}{{ s.url|tojson }}{% if not loop.last %}, {% endif %}{% endfor %}]
     }
   </script>
@@ -42,55 +42,32 @@
 
 <body>
   <a href="#main-content" class="skip-link">Skip to content</a>
-  <div id="cursorAura" class="cursor-aura" aria-hidden="true"><span></span></div>
-
-  <header id="siteHeader" class="site-header">
-    <div class="site-frame header-inner">
-      <a href="#hero" class="wordmark" aria-label="{{ profile.name }}, back to top">
-        <strong>{{ profile.name }}</strong>
-        <span>{{ profile.role }}</span>
-      </a>
-
-      <nav class="desktop-nav" aria-label="Primary navigation">
-        <a class="nav-link" href="#work">Work</a>
-        <a class="nav-link" href="#experience">Experience</a>
-        <a class="nav-link" href="#capabilities">Capabilities</a>
-        <a class="nav-link" href="#contact">Contact</a>
+  {% from "icons.html" import icon %}
+  {% set navigation = [("work", "Projects"), ("about", "About"), ("experience", "Experience"), ("capabilities", "Skills"), ("contact", "Contact")] %}
+  <header id="siteHeader">
+    <div class="frame bar">
+      <a href="#hero" class="brand" aria-label="{{ profile.name }}, back to top">GB<span>.</span></a>
+      <button id="menuBtn" type="button" aria-controls="mobileNav" aria-expanded="false" hidden>Menu</button>
+      <nav id="mobileNav" aria-label="Primary">
+        {% for id, label in navigation %}
+          <a class="nav-link" href="#{{ id }}">{{ label }}</a>
+        {% endfor %}
       </nav>
-
-      <a class="header-resume" href="{{ url_for('static', filename=profile.resume_url) }}" target="_blank" rel="noopener noreferrer">
-        Download résumé <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
+      <a class="resume" href="{{ url_for('static', filename=profile.resume_url) }}" target="_blank" rel="noopener">
+        Résumé {{ icon('external') }}
       </a>
-
-      <button id="menuBtn" class="menu-button" type="button" aria-controls="mobileNav" aria-expanded="false">
-        Menu
-      </button>
     </div>
-    <nav id="mobileNav" class="mobile-nav" aria-label="Mobile navigation" hidden>
-      <div class="site-frame mobile-nav-inner">
-        <a class="nav-link" href="#work">Work</a>
-        <a class="nav-link" href="#experience">Experience</a>
-        <a class="nav-link" href="#capabilities">Capabilities</a>
-        <a class="nav-link" href="#contact">Contact</a>
-        <a href="{{ url_for('static', filename=profile.resume_url) }}" target="_blank" rel="noopener noreferrer">Download résumé ↗</a>
-      </div>
-    </nav>
-    <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+    <div class="progress" aria-hidden="true"><span id="scrollProgress"></span></div>
   </header>
-
   <main id="main-content" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
-
-  <footer class="site-footer">
-    <div class="site-frame footer-inner">
+  <footer>
+    <div class="frame bar">
       <p>© <span id="year"></span> {{ profile.name }}</p>
-      <div>
-        {% for s in socials %}<a href="{{ s.url }}">{{ s.label }}</a>{% endfor %}
-      </div>
+      <a href="#hero">Back to top {{ icon('up') }}</a>
     </div>
   </footer>
-
   <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>

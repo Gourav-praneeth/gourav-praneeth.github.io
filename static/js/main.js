@@ -1,157 +1,79 @@
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+document.getElementById("year").textContent = new Date().getFullYear();
 
-const year = document.getElementById("year");
-if (year) year.textContent = new Date().getFullYear();
-
-/* A rectangular cursor replaces the native pointer only when the enhancement is active. */
-const cursorAura = document.getElementById("cursorAura");
-
-if (cursorAura && finePointer.matches && !reduceMotion.matches) {
-  document.documentElement.classList.add("custom-cursor-ready");
-  let cursorFrame = null;
-  let cursorX = -32;
-  let cursorY = -32;
-
-  document.addEventListener("pointermove", (event) => {
-    cursorX = event.clientX;
-    cursorY = event.clientY;
-    cursorAura.classList.add("is-visible");
-    cursorAura.classList.toggle("is-interactive", Boolean(event.target.closest("a, button, input, textarea, [role='tab']")));
-    cursorAura.classList.toggle("is-on-dark", Boolean(event.target.closest(".hero-section, .contact-section, .site-footer")));
-
-    if (cursorFrame !== null) return;
-    cursorFrame = window.requestAnimationFrame(() => {
-      cursorAura.style.setProperty("--cursor-x", `${cursorX}px`);
-      cursorAura.style.setProperty("--cursor-y", `${cursorY}px`);
-      cursorFrame = null;
-    });
-  });
-
-  document.addEventListener("pointerdown", () => cursorAura.classList.add("is-pressed"));
-  document.addEventListener("pointerup", () => cursorAura.classList.remove("is-pressed"));
-  document.documentElement.addEventListener("mouseleave", () => cursorAura.classList.remove("is-visible"));
+const localTime = document.getElementById("localTime");
+const pacificTime = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit", timeZoneName: "short",
+});
+function updateTime() {
+  localTime.textContent = pacificTime.format(new Date());
 }
+updateTime();
+setInterval(updateTime, 15000);
 
-/* Compact mobile navigation with predictable focus and Escape behavior. */
 const menuButton = document.getElementById("menuBtn");
-const mobileNav = document.getElementById("mobileNav");
+const nav = document.getElementById("mobileNav");
+const compact = window.matchMedia("(max-width: 800px)");
 
 function setMenu(open) {
-  if (!menuButton || !mobileNav) return;
+  menuButton.hidden = !compact.matches;
+  nav.hidden = compact.matches && !open;
   menuButton.setAttribute("aria-expanded", String(open));
   menuButton.textContent = open ? "Close" : "Menu";
-  mobileNav.hidden = !open;
-  document.body.classList.toggle("menu-open", open);
-  if (open) mobileNav.querySelector("a")?.focus();
+  if (open) nav.querySelector("a").focus();
 }
-
-menuButton?.addEventListener("click", () => {
-  setMenu(menuButton.getAttribute("aria-expanded") !== "true");
+setMenu(false);
+compact.addEventListener("change", () => setMenu(false));
+menuButton.addEventListener("click", () => setMenu(nav.hidden));
+document.addEventListener("click", (event) => {
+  if (!menuButton.contains(event.target)) setMenu(false);
 });
-
-mobileNav?.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => setMenu(false));
+document.addEventListener("focusin", (event) => {
+  if (!nav.contains(event.target) && event.target !== menuButton) setMenu(false);
 });
-
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && menuButton?.getAttribute("aria-expanded") === "true") {
+  if (event.key === "Escape" && compact.matches && !nav.hidden) {
     setMenu(false);
     menuButton.focus();
   }
 });
 
-window.addEventListener("resize", () => {
-  if (window.innerWidth >= 1024 && menuButton?.getAttribute("aria-expanded") === "true") setMenu(false);
-});
+const navLinks = [...nav.querySelectorAll("a")];
+const sections = navLinks.map((link) => document.querySelector(link.hash));
+const progress = document.getElementById("scrollProgress");
+let current;
+let pending = false;
 
-/* Reading progress and active section state. */
-const scrollProgress = document.getElementById("scrollProgress");
-let scrollFrame = null;
-
-function updateScrollEffects() {
-  const scrollMax = document.documentElement.scrollHeight - window.innerHeight;
-  const progress = scrollMax > 0 ? Math.min(window.scrollY / scrollMax, 1) : 0;
-  if (scrollProgress) scrollProgress.style.transform = `scaleX(${progress})`;
-
-  scrollFrame = null;
+function updateScroll() {
+  pending = false;
+  const extent = document.documentElement.scrollHeight - innerHeight;
+  progress.style.transform = 'scaleX(' + Math.max(0, Math.min(scrollY / extent, 1)) + ')';
+  const index = scrollY >= extent - 2 ? sections.length - 1 :
+    sections.filter((section) => section.getBoundingClientRect().top <= innerHeight * 0.32).length - 1;
+  if (current === index) return;
+  navLinks[current]?.removeAttribute("aria-current");
+  navLinks[index]?.setAttribute("aria-current", "location");
+  current = index;
 }
-
-function requestScrollUpdate() {
-  if (scrollFrame !== null) return;
-  scrollFrame = window.requestAnimationFrame(updateScrollEffects);
+function scheduleUpdate() {
+  if (!pending) requestAnimationFrame(updateScroll);
+  pending = true;
 }
+window.addEventListener("scroll", scheduleUpdate, { passive: true });
+window.addEventListener("resize", scheduleUpdate);
+document.addEventListener("toggle", scheduleUpdate, true);
+updateScroll();
 
-window.addEventListener("scroll", requestScrollUpdate, { passive: true });
-window.addEventListener("resize", requestScrollUpdate);
-updateScrollEffects();
-
-/* Fine-pointer parallax gives the real work a quiet, tactile response. */
-if (finePointer.matches && !reduceMotion.matches) {
-  document.querySelectorAll("[data-pointer-shift]").forEach((element) => {
-    const strength = Number(element.dataset.pointerShift || 4);
-    let pointerFrame = null;
-
-    element.addEventListener("pointermove", (event) => {
-      if (pointerFrame !== null) window.cancelAnimationFrame(pointerFrame);
-      pointerFrame = window.requestAnimationFrame(() => {
-        const bounds = element.getBoundingClientRect();
-        const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * strength;
-        const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * strength;
-        element.style.setProperty("--pointer-x", `${x}px`);
-        element.style.setProperty("--pointer-y", `${y}px`);
-        pointerFrame = null;
-      });
-    });
-
-    element.addEventListener("pointerleave", () => {
-      element.style.setProperty("--pointer-x", "0px");
-      element.style.setProperty("--pointer-y", "0px");
+if (!reduceMotion.matches && "IntersectionObserver" in window) {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("in");
+      observer.unobserve(entry.target);
     });
   });
+  document.querySelectorAll(".reveal").forEach((item) => observer.observe(item));
 }
-
-const navLinks = [...document.querySelectorAll(".nav-link")];
-const sections = ["work", "experience", "capabilities", "contact"]
-  .map((id) => document.getElementById(id))
-  .filter(Boolean);
-
-if ("IntersectionObserver" in window) {
-  const sectionObserver = new IntersectionObserver(
-    (entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top))[0];
-      if (!visible) return;
-      navLinks.forEach((link) => {
-        if (link.hash === `#${visible.target.id}`) link.setAttribute("aria-current", "location");
-        else link.removeAttribute("aria-current");
-      });
-    },
-    { rootMargin: "-22% 0px -66% 0px" }
-  );
-  sections.forEach((section) => sectionObserver.observe(section));
-}
-
-/* Section entrances are enabled only after JavaScript is confirmed available. */
-const revealItems = [...document.querySelectorAll(".reveal")];
-if (!reduceMotion.matches && "IntersectionObserver" in window) {
-  document.documentElement.classList.add("motion-ready");
-  const revealObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("in");
-        revealObserver.unobserve(entry.target);
-      });
-    },
-    { threshold: 0.08, rootMargin: "0px 0px -40px" }
-  );
-  revealItems.forEach((item) => revealObserver.observe(item));
-} else {
-  revealItems.forEach((item) => item.classList.add("in"));
-}
-
 /* Keyboard-operable project evidence explorers. */
 document.querySelectorAll("[data-evidence-explorer]").forEach((explorer) => {
   const tabs = [...explorer.querySelectorAll("[data-evidence-tab]")];
@@ -164,7 +86,7 @@ document.querySelectorAll("[data-evidence-explorer]").forEach((explorer) => {
       tab.tabIndex = selected ? 0 : -1;
       panels[tabIndex].hidden = !selected;
     });
-    if (!reduceMotion.matches) {
+    if (moveFocus && !reduceMotion.matches) {
       const activePanel = panels[index];
       activePanel.classList.remove("is-entering");
       window.requestAnimationFrame(() => activePanel.classList.add("is-entering"));
@@ -173,8 +95,10 @@ document.querySelectorAll("[data-evidence-explorer]").forEach((explorer) => {
     if (moveFocus) tabs[index].focus();
   }
 
+  explorer.querySelector("[role=tablist]").hidden = false;
+  selectTab(0);
   tabs.forEach((tab, index) => {
-    tab.addEventListener("click", () => selectTab(index));
+    tab.addEventListener("click", () => selectTab(index, true));
     tab.addEventListener("keydown", (event) => {
       let next = index;
       if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
@@ -193,11 +117,11 @@ const contactForm = document.getElementById("contactForm");
 const formMessage = document.getElementById("formMsg");
 
 contactForm?.addEventListener("submit", async (event) => {
-  if (!contactForm.action) return;
+  if (!contactForm.hasAttribute("action")) return;
   event.preventDefault();
 
   const submitButton = contactForm.querySelector('button[type="submit"]');
-  const originalLabel = submitButton.textContent;
+  const originalLabel = submitButton.innerHTML;
   submitButton.disabled = true;
   submitButton.textContent = "Sending…";
   if (formMessage) formMessage.textContent = "";
@@ -213,10 +137,10 @@ contactForm?.addEventListener("submit", async (event) => {
     if (formMessage) formMessage.textContent = "Thanks—your message is on its way.";
   } catch {
     if (formMessage) {
-      formMessage.innerHTML = `Something went wrong. Email <a href="mailto:gouravprb610@gmail.com">gouravprb610@gmail.com</a> instead.`;
+      formMessage.textContent = "Couldn’t send your message. Please use the email link instead.";
     }
   } finally {
     submitButton.disabled = false;
-    submitButton.textContent = originalLabel;
+    submitButton.innerHTML = originalLabel;
   }
 });

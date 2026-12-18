@@ -1,0 +1,23 @@
+<section id="capabilities" class="band">
+  <div class="frame">
+    <h2 class="reveal">Technical skills</h2>
+    <dl class="skills">
+      {% for category, tools in skills.items() %}
+        <div class="reveal">
+          <dt>{{ category }}</dt>
+          <dd>{{ tools }}</dd>
+        </div>
+      {% endfor %}
+    </dl>
+    <details id="trust" open>
+      <summary>Certifications & training</summary>
+      {% for course in training %}
+        <p>
+          {% if course[2] %}<a href="{{ course[2] }}">{{ course[0] }} {{ icon('external') }}</a>
+          {% else %}{{ course[0] }}{% endif %}
+          <span>{{ course[1] }}</span>
+        </p>
+      {% endfor %}
+    </details>
+  </div>
+</section>

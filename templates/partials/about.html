@@ -1,0 +1,17 @@
+<section id="about" class="band">
+  <div class="frame split">
+    <h2 class="reveal">About me</h2>
+    <div class="story reveal">
+      <p>{{ profile.about }}</p>
+      <p>{{ profile.interests }}</p>
+      <p>{{ profile.community }}</p>
+      <a href="{{ profile.club_url }}">Board Games Club {{ icon('external') }}</a>
+      <h3>Arizona State University</h3>
+      {% for degree in education %}
+        <p><strong>{{ degree[0] }}</strong> · {{ degree[1] }}
+          {% if degree[2] %}<br>{{ degree[2] }}{% endif %}
+        </p>
+      {% endfor %}
+    </div>
+  </div>
+</section>

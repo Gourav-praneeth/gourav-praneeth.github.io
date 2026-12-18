@@ -1,0 +1,19 @@
+<section id="experience" class="band">
+  <div class="frame">
+    <h2 class="reveal">Experience</h2>
+    {% for job in experience %}
+      <article class="job split reveal">
+        <div>
+          <strong>{{ job.dates }}</strong>
+          <p>{{ job.location }}</p>
+        </div>
+        <div>
+          <h3>{{ job.role }}</h3>
+          <p class="byline">{{ job.company }}</p>
+          <p>{{ job.text }}</p>
+          {% if job.url %}<a href="{{ job.url }}">CSE 100 autograder {{ icon('external') }}</a>{% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>

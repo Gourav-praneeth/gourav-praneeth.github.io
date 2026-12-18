@@ -1,28 +1,11 @@
-# Project evidence
+# Project screenshots
 
-The portfolio uses real project evidence rather than generated interface mockups.
+- `gradelens.webp` shows the public instructor sign-in page.
+- `mise-kitchen.jpg` shows the private beta landing page.
+- `gentle-spend.webp` shows the currency selection screen.
+- `multi-agent-autoresearch.jpg` shows the research interface.
 
-Current portfolio images:
-
-- `mise-kitchen.jpg` — current desktop capture from the deployed Mise sign-in/landing experience.
-- `multi-agent-autoresearch.jpg`
-- `board-game-rag.jpg`
-
-## Images to capture or replace
-
-Use these exact filenames so no Python or template changes are required:
-
-- `mise-kitchen.jpg` — desktop view of **My Kitchen** with realistic demo data. Show inventory,
-  storage areas, and the primary action. Avoid account names, email addresses, or private household data.
-- `multi-agent-autoresearch.jpg` — the AutoResearch input and live pipeline-progress view.
-- `board-game-rag.jpg` — a question, cited answer, and visible rulebook source in one frame.
-- `gentle-spend.webp` — an optional authentic product screen when the private project is ready to show.
-- `gradelens.webp` — an optional instructor review screen with fictional student data only. A strong
-  frame shows an editable rubric beside criterion-level evidence and an override control.
-
-- `culinary-companion.webp` — use a real phone screen or a two-screen product view.
-- `tactile-campus-map.webp` — use a photograph of the physical map, a CAD render,
-  or a close detail showing the braille and raised lettering.
+Only use public screens or fictional demo data. Never include real submissions, grades, receipts, transactions or credentials. The tactile map case study can stay text-only until a prototype photograph is available.
 
 ## Capture checklist
 
@@ -45,8 +28,8 @@ After adding an image, update that project's `image` value in
 `content/data.py`. For example:
 
 ```python
-"image": "img/projects/board-game-rag.webp",
+"image": "gradelens.webp",
 ```
 
 Do not substitute stock photography or an invented product screen. Projects without
-an authentic image intentionally remain text-led in the additional-projects ledger.
+an authentic image intentionally remain text-led.

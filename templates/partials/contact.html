@@ -1,18 +1,16 @@
-<section id="contact" class="contact-section">
-  <div class="site-frame contact-grid">
-    <div class="contact-copy reveal">
-      <h2>Let’s talk about the work.</h2>
-      <p>I’m open to full-stack, applied AI, and product engineering opportunities where reliable systems and clear human workflows matter.</p>
-      <p class="contact-location">{{ profile.location }} · Open to relocation and remote opportunities</p>
-
-      <div class="contact-links">
-        <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>
-        {% for s in socials if s.url.startswith('http') %}<a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.label }} ↗</a>{% endfor %}
-        <a href="{{ url_for('static', filename=profile.resume_url) }}" target="_blank" rel="noopener noreferrer">Download résumé ↗</a>
+<section id="contact" class="band">
+  <div class="frame contact-grid">
+    <div class="reveal">
+      <h2>Get in touch</h2>
+      <p>{{ profile.availability }}</p>
+      <a class="email" href="mailto:{{ profile.email }}">{{ profile.email }}</a>
+      <div class="actions">
+        {% for s in socials %}<a href="{{ s.url }}">{{ s.label }} {{ icon('external') }}</a>{% endfor %}
+        <a download href="{{ url_for('static', filename=profile.resume_url) }}">Résumé {{ icon('down') }}</a>
       </div>
     </div>
-
-    <form id="contactForm" class="contact-form reveal" {% if site.formspree_endpoint %}action="{{ site.formspree_endpoint }}" method="POST"{% endif %}>
+    {% if site.formspree_endpoint %}
+    <form id="contactForm" class="contact-form reveal" action="{{ site.formspree_endpoint }}" method="POST">
       <label>
         <span>Name</span>
         <input required type="text" name="name" autocomplete="name" placeholder="Your name" />
@@ -23,10 +21,11 @@
       </label>
       <label>
         <span>What should we discuss?</span>
-        <textarea required name="message" rows="5" spellcheck="true" placeholder="Role, team, or problem"></textarea>
+        <textarea required name="message" rows="5" spellcheck="true" placeholder="Your message"></textarea>
       </label>
-      <button type="submit" class="button-primary">Send message <span aria-hidden="true">→</span></button>
+      <button type="submit" class="primary">Send message <span aria-hidden="true">→</span></button>
       <p id="formMsg" class="form-message" role="status" aria-live="polite"></p>
     </form>
+    {% endif %}
   </div>
 </section>
